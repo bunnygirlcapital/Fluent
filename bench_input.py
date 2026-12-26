@@ -84,7 +84,8 @@ checks = """
 local idle=count(Creator.Signals)
 local function check(b,c,e)
     assert(began.active==2+b and changed.active==1+c and ended.active==1+e)
-    assert(count(Creator.Signals)==idle+b+c+e)
+    -- Each open dropdown tracks both outside clicks and trigger movement.
+    assert(count(Creator.Signals)==idle+2*b+c+e)
 end
 local function pointer(kind,x)
     return {UserInputType=kind,Position=Vector2.new(x,0)}
