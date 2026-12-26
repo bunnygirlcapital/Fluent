@@ -86,6 +86,24 @@ assert(dd.Value=="pet[10000]")
 lastSearch.Text="PET[55]"
 lastSearch:GetPropertyChangedSignal("Text"):fire()
 assert(dd.Buttons[1].Value=="pet[55]" and not dd.Buttons[2].Button.Visible)
+local canvas, position = scroll.CanvasSize, scroll.CanvasPosition
+local selected = dd.Buttons[1].Button.Selector
+local events = {}
+dd.Callback=function(value) table.insert(events,"callback "..tostring(value)) end
+dd:OnChanged(function(value) table.insert(events,"changed "..tostring(value)) end)
+table.clear(events)
+dd:SetValue(values[55])
+assert(selected.Visible and dd.Value==values[55])
+dd:SetValue("missing")
+assert(selected.Visible and dd.Value==values[55])
+dd:SetValue(values[56])
+assert(not selected.Visible and dd.Value==values[56])
+dd:SetValue(values[55])
+dd:SetValue(nil)
+assert(not selected.Visible and dd.Value==nil)
+assert(#events==10 and events[9]=="callback nil" and events[10]=="changed nil")
+assert(scroll.CanvasSize==canvas and scroll.CanvasPosition==position)
+assert(dd.Buttons[1].Value==values[55] and not dd.Buttons[2].Button.Visible)
 lastSearch.Text=""
 lastSearch:GetPropertyChangedSignal("Text"):fire()
 for i=1,100 do dd:SetValues(values) dd:SetValue(values[i]) end
@@ -95,6 +113,12 @@ dd:Close()
 local multi=section:AddDropdown("multi",{Title="multi",Multi=true,Values={"a","b"},Default={"a"}})
 assert(multi.Value.a and not multi.Value.b)
 multi:Open()
+local multiCanvas=multi.Buttons[1].Button.Parent.CanvasSize
+multi:SetValue({b=true, missing=true})
+assert(not multi.Value.a and multi.Value.b and not multi.Value.missing)
+assert(not multi.Buttons[1].Button.Selector.Visible and multi.Buttons[2].Button.Selector.Visible)
+assert(multi.Buttons[1].Button.Parent.CanvasSize==multiCanvas)
+multi:SetValue({a=true})
 multi.Buttons[2].Button.Activated:fire()
 assert(multi.Value.a and multi.Value.b)
 Save:SetLibrary(Fluent)
