@@ -350,19 +350,34 @@ function Element:New(Idx, Config)
 		end
 	end
 
-	function Dropdown:BuildDropdownList()
+	local PreviousQuery, PreviousValues
+	local function Rebuild(self, TextChanged)
 		self:Display()
 		if not self.Opened then return end
 		local Query = Search and string.lower(Search.Text) or ""
-		Filtered = self.Values
-		if Query ~= "" then
-			Filtered = {}
-			for _, Value in ipairs(self.Values) do
+		if Query == "" then
+			Filtered = self.Values
+		else
+			local Candidates = self.Values
+			-- A nonempty query owns a separate array, safe to compact on extension.
+			if TextChanged and PreviousValues == self.Values and PreviousQuery ~= ""
+				and #Query > #PreviousQuery and string.sub(Query, 1, #PreviousQuery) == PreviousQuery then
+				Candidates = Filtered
+			else
+				Filtered = {}
+			end
+			local Count = 0
+			for _, Value in ipairs(Candidates) do
 				if string.find(string.lower(tostring(Value)), Query, 1, true) then
-					table.insert(Filtered, Value)
+					Count += 1
+					Filtered[Count] = Value
 				end
 			end
+			for Index = Count + 1, #Filtered do
+				Filtered[Index] = nil
+			end
 		end
+		PreviousQuery, PreviousValues = Query, self.Values
 		local Height = math.max(0, #Filtered * Pitch - 3)
 		DropdownScrollFrame.CanvasSize = UDim2.fromOffset(0, Height)
 		local Camera = Workspace.CurrentCamera
@@ -375,11 +390,15 @@ function Element:New(Idx, Config)
 		RecalculateListPosition()
 	end
 
+	function Dropdown:BuildDropdownList()
+		Rebuild(self, false)
+	end
+
 	DropdownScrollFrame:GetPropertyChangedSignal("CanvasPosition"):Connect(Render)
 	if Search then
 		Search:GetPropertyChangedSignal("Text"):Connect(function()
 			DropdownScrollFrame.CanvasPosition = Vector2.new()
-			Dropdown:BuildDropdownList()
+			Rebuild(Dropdown, true)
 		end)
 	end
 
@@ -387,6 +406,7 @@ function Element:New(Idx, Config)
 		if NewValues then
 			Dropdown.Values = NewValues
 			Filtered = nil
+			PreviousValues = nil
 			DropdownScrollFrame.CanvasPosition = Vector2.new()
 		end
 
