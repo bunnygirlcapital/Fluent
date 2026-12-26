@@ -2082,8 +2082,11 @@ function Creator.UpdateTheme()
 		ApplyTheme(Object, Properties)
 	end
 
+	-- ApplyTheme already wrote the element frames. Cancel any in-flight hover
+	-- and start the next interaction from the new theme's transparency.
+	local Transparency = Creator.GetThemeProperty("ElementTransparency")
 	for _, Motor in next, Creator.TransparencyMotors do
-		Motor:setGoal(Flipper.Instant.new(Creator.GetThemeProperty("ElementTransparency")))
+		Motor:reset(Transparency)
 	end
 end
 
@@ -5075,6 +5078,15 @@ end
 
 function SingleMotor:getValue()
 	return self._state.value
+end
+
+-- Synchronize with a value already applied by the owner without firing animation events.
+function SingleMotor:reset(value)
+	self:stop()
+	self._goal = nil
+	self._state.complete = true
+	self._state.value = value
+	self._state.velocity = nil
 end
 
 function SingleMotor:setGoal(goal)

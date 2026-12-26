@@ -49,6 +49,15 @@ function SingleMotor:getValue()
 	return self._state.value
 end
 
+-- Synchronize with a value already applied by the owner without firing animation events.
+function SingleMotor:reset(value)
+	self:stop()
+	self._goal = nil
+	self._state.complete = true
+	self._state.value = value
+	self._state.velocity = nil
+end
+
 function SingleMotor:setGoal(goal)
 	self._state.complete = false
 	self._goal = goal
