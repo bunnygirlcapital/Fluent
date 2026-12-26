@@ -2885,6 +2885,7 @@ function Element:New(Idx, Config)
 		end
 	end
 
+	local Filtered, PreviousQuery, PreviousValues
 	local Prefix, PrefixMatches
 	local ScrollFrame = self.ScrollFrame
 	function Dropdown:Open()
@@ -2905,6 +2906,8 @@ function Element:New(Idx, Config)
 	function Dropdown:Close()
 		if not Dropdown.Opened then return end
 		Dropdown.Opened = false
+		-- Compaction keeps the array capacity. Open rebuilds from Values and Search.Text.
+		Filtered, PreviousQuery, PreviousValues = nil, nil, nil
 		Prefix, PrefixMatches = nil, nil
 		Creator.RemoveSignal(OutsideClick)
 		OutsideClick = nil
@@ -2949,7 +2952,7 @@ function Element:New(Idx, Config)
 
 	-- Only the viewport plus two overscan rows own instances and input handlers.
 	local Pitch, PoolSize = 35, 14
-	local Template, Filtered, First
+	local Template, First
 	local Rows = Dropdown.Buttons
 	local function RefreshSelection()
 		if Dropdown.Opened then
@@ -3059,7 +3062,6 @@ function Element:New(Idx, Config)
 		end
 	end
 
-	local PreviousQuery, PreviousValues
 	local function Rebuild(self, TextChanged)
 		-- Search changes the visible rows, not the selection summary.
 		if not TextChanged then self:Display() end
