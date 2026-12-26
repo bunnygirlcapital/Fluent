@@ -106,6 +106,32 @@ assert(Save:Load("demo"))
 assert(dd.Value=="pet[100]" and multi.Value.a and multi.Value.b)
 multi:Destroy()
 assert(#Fluent.OpenFrames==1 and not Fluent.Options.multi)
+-- A different saved theme must repaint controls created before interface setup.
+local probe = Instance.new("Frame")
+Creator.AddThemeObject(probe, {BackgroundTransparency="ElementTransparency"})
+assert(probe.BackgroundTransparency == 0.87)
+writefile(Interface.Folder .. "/options.json", {Theme="Light"})
+Interface:BuildInterfaceSection(tab)
+assert(Fluent.Theme == "Light" and probe.BackgroundTransparency == 0.65)
+local saves, updates = 0, 0
+local saveSettings, updateTheme = Interface.SaveSettings, Creator.UpdateTheme
+Interface.SaveSettings = function(self)
+	saves += 1
+	saveSettings(self)
+end
+Creator.UpdateTheme = function()
+	updates += 1
+	updateTheme()
+end
+Interface.Settings.Theme = "Dark"
+Save.Parser.Dropdown.Load("InterfaceTheme", {value="Light"})
+assert(updates == 0 and saves == 1 and Interface.Settings.Theme == "Light")
+probe.BackgroundTransparency = 0
+Fluent:SetTheme("Light")
+assert(updates == 1 and probe.BackgroundTransparency == 0.65)
+Save.Parser.Dropdown.Load("InterfaceTheme", {value="Dark"})
+assert(updates == 2 and saves == 2 and Interface.Settings.Theme == "Dark")
+assert(Fluent.Theme == "Dark" and probe.BackgroundTransparency == 0.87)
 Interface:SetLibrary(nil)
 Fluent:Destroy()
 assert(Fluent.Unloaded and not next(Creator.Signals) and not next(Creator.Registry))
