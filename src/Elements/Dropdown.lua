@@ -187,7 +187,7 @@ function Element:New(Idx, Config)
 		end
 	end
 
-	local Filtered, PreviousQuery, PreviousValues
+	local Filtered, PreviousQuery, PreviousValues, FilteredPeak
 	local Prefix, PrefixMatches
 	local ScrollFrame = self.ScrollFrame
 	function Dropdown:Open()
@@ -402,7 +402,7 @@ function Element:New(Idx, Config)
 			elseif PrefixMatches then
 				Candidates = PrefixMatches
 			else
-				Filtered = {}
+				Filtered, FilteredPeak = {}, 0
 			end
 			local Count = 0
 			for _, Value in ipairs(Candidates) do
@@ -411,8 +411,16 @@ function Element:New(Idx, Config)
 					Filtered[Count] = Value
 				end
 			end
-			for Index = Count + 1, #Filtered do
-				Filtered[Index] = nil
+			-- Clearing the tail leaves the old allocation in place. Track the
+			-- high-water mark across gradual narrowing and shrink geometrically.
+			FilteredPeak = math.max(FilteredPeak, Count)
+			if FilteredPeak >= 4096 and Count * 4 <= FilteredPeak then
+				Filtered = table.move(Filtered, 1, Count, 1, table.create(Count))
+				FilteredPeak = Count
+			else
+				for Index = Count + 1, #Filtered do
+					Filtered[Index] = nil
+				end
 			end
 			-- Keep the earliest selective prefix for backspacing. Filtered may
 			-- still have a broad query's capacity, so copy only live entries.

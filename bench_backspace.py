@@ -115,7 +115,7 @@ for _,n in ipairs({32,100000}) do
     print("broad to one, released KiB",released)
     -- Narrowing must not allocate another broad buffer for the prefix.
     assert(before-broad<64)
-    if optimized and n==100000 then assert(released>1024) end
+    if optimized and n==100000 then assert(broad-before>1024 and released<64) end
     search("") dd:Open()
 end
 print("PASS")
