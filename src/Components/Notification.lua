@@ -155,6 +155,16 @@ function Notification:New(Config)
 		Offset = 60,
 	})
 
+	NewNotification.Holder.Destroying:Connect(function()
+		local Closing = NewNotification.Closed
+		NewNotification.Closed = true
+		RootMotor:stop()
+		-- Direct destruction bypasses Close's cleanup of the separately parented blur.
+		if not Closing and NewNotification.AcrylicPaint.Model and not require(Root).Unloaded then
+			NewNotification.AcrylicPaint.Model:Destroy()
+		end
+	end)
+
 	RootMotor:onStep(function(Values)
 		NewNotification.Root.Position = UDim2.new(Values.Scale, Values.Offset, 0, 0)
 	end)
@@ -164,6 +174,7 @@ function Notification:New(Config)
 	end)
 
 	function NewNotification:Open()
+		if NewNotification.Closed or require(Root).Unloaded then return end
 		local ContentSize = NewNotification.LabelHolder.AbsoluteSize.Y
 		NewNotification.Holder.Size = UDim2.new(1, 0, 0, 58 + ContentSize)
 
