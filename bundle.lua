@@ -2022,13 +2022,19 @@ function Creator.AddSignal(Signal, Function)
 	return connection
 end
 
+function Creator.RemoveSignal(Connection)
+	if Connection then
+		Creator.Signals[Connection] = nil
+		Connection:Disconnect()
+	end
+end
+
 function Creator.Disconnect()
 	Flipper.StopAll()
 	table.clear(Creator.Registry)
 	table.clear(Creator.TransparencyMotors)
 	for Connection in next, Creator.Signals do
-		Creator.Signals[Connection] = nil
-		Connection:Disconnect()
+		Creator.RemoveSignal(Connection)
 	end
 end
 
@@ -2853,7 +2859,8 @@ function Element:New(Idx, Config)
 		Dropdown:Open()
 	end)
 
-	local OutsideClick = Creator.AddSignal(UserInputService.InputBegan, function(Input)
+	local OutsideClick, Destroyed
+	local function OnInputBegan(Input)
 		if not Dropdown.Opened then return end
 		if
 			Input.UserInputType == Enum.UserInputType.MouseButton1
@@ -2869,11 +2876,13 @@ function Element:New(Idx, Config)
 				Dropdown:Close()
 			end
 		end
-	end)
+	end
 
 	local ScrollFrame = self.ScrollFrame
 	function Dropdown:Open()
+		if Destroyed or Library.Unloaded or Dropdown.Opened then return end
 		Dropdown.Opened = true
+		OutsideClick = Creator.AddSignal(UserInputService.InputBegan, OnInputBegan)
 		ScrollFrame.ScrollingEnabled = false
 		DropdownHolderCanvas.Visible = true
 		Dropdown:BuildDropdownList()
@@ -2887,6 +2896,8 @@ function Element:New(Idx, Config)
 	function Dropdown:Close()
 		if not Dropdown.Opened then return end
 		Dropdown.Opened = false
+		Creator.RemoveSignal(OutsideClick)
+		OutsideClick = nil
 		ScrollFrame.ScrollingEnabled = true
 		DropdownHolderFrame.Size = UDim2.fromScale(1, 0.6)
 		DropdownHolderCanvas.Visible = false
@@ -3124,9 +3135,8 @@ function Element:New(Idx, Config)
 	end
 
 	function Dropdown:Destroy()
+		Destroyed = true
 		self:Close()
-		OutsideClick:Disconnect()
-		Creator.Signals[OutsideClick] = nil
 		local Index = table.find(Library.OpenFrames, DropdownHolderCanvas)
 		if Index then table.remove(Library.OpenFrames, Index) end
 		if Template then Template:Destroy() end
@@ -3529,8 +3539,6 @@ function Element:New(Idx, Config)
 		Type = "Slider",
 	}
 
-	local Dragging = false
-
 	local SliderFrame = require(Components.Element)(Config.Title, Config.Description, self.Container, false)
 	SliderFrame.DescLabel.Size = UDim2.new(1, -170, 0, 14)
 
@@ -3603,37 +3611,46 @@ function Element:New(Idx, Config)
 		SliderRail,
 	})
 
-	Creator.AddSignal(SliderDot.InputBegan, function(Input)
-		if
-			Input.UserInputType == Enum.UserInputType.MouseButton1
-			or Input.UserInputType == Enum.UserInputType.Touch
-		then
-			Dragging = true
-		end
-	end)
+	local ActiveInput, Movement, Release
 
-	Creator.AddSignal(SliderDot.InputEnded, function(Input)
-		if
-			Input.UserInputType == Enum.UserInputType.MouseButton1
-			or Input.UserInputType == Enum.UserInputType.Touch
-		then
-			Dragging = false
-		end
-	end)
+	local function StopDrag()
+		ActiveInput = nil
+		Creator.RemoveSignal(Movement)
+		Creator.RemoveSignal(Release)
+		Movement, Release = nil, nil
+	end
 
-	Creator.AddSignal(UserInputService.InputChanged, function(Input)
-		if
-			Dragging
-			and (
-				Input.UserInputType == Enum.UserInputType.MouseMovement
-				or Input.UserInputType == Enum.UserInputType.Touch
-			)
-		then
-			local SizeScale =
-				math.clamp((Input.Position.X - SliderRail.AbsolutePosition.X) / SliderRail.AbsoluteSize.X, 0, 1)
-			Slider:SetValue(Slider.Min + ((Slider.Max - Slider.Min) * SizeScale))
+	local function OnInputEnded(Input)
+		if not ActiveInput then return end
+		if Input == ActiveInput or (ActiveInput.UserInputType == Enum.UserInputType.MouseButton1
+			and Input.UserInputType == Enum.UserInputType.MouseButton1) then
+			StopDrag()
+		end
+	end
+
+	local function OnInputChanged(Input)
+		if not ActiveInput then return end
+		if ActiveInput.UserInputType == Enum.UserInputType.Touch then
+			if Input ~= ActiveInput then return end
+		elseif Input.UserInputType ~= Enum.UserInputType.MouseMovement then
+			return
+		end
+
+		local SizeScale =
+			math.clamp((Input.Position.X - SliderRail.AbsolutePosition.X) / SliderRail.AbsoluteSize.X, 0, 1)
+		Slider:SetValue(Slider.Min + ((Slider.Max - Slider.Min) * SizeScale))
+	end
+
+	local Begin = Creator.AddSignal(SliderDot.InputBegan, function(Input)
+		if ActiveInput or Library.Unloaded then return end
+		if Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch then
+			ActiveInput = Input
+			Movement = Creator.AddSignal(UserInputService.InputChanged, OnInputChanged)
+			-- A drag can finish outside the dot.
+			Release = Creator.AddSignal(UserInputService.InputEnded, OnInputEnded)
 		end
 	end)
+	local Ended = Creator.AddSignal(SliderDot.InputEnded, OnInputEnded)
 
 	function Slider:OnChanged(Func)
 		Slider.Changed = Func
@@ -3651,6 +3668,9 @@ function Element:New(Idx, Config)
 	end
 
 	function Slider:Destroy()
+		StopDrag()
+		Creator.RemoveSignal(Begin)
+		Creator.RemoveSignal(Ended)
 		SliderFrame:Destroy()
 		Library.Options[Idx] = nil
 	end

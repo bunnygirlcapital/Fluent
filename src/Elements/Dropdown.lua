@@ -172,7 +172,8 @@ function Element:New(Idx, Config)
 		Dropdown:Open()
 	end)
 
-	local OutsideClick = Creator.AddSignal(UserInputService.InputBegan, function(Input)
+	local OutsideClick, Destroyed
+	local function OnInputBegan(Input)
 		if not Dropdown.Opened then return end
 		if
 			Input.UserInputType == Enum.UserInputType.MouseButton1
@@ -188,11 +189,13 @@ function Element:New(Idx, Config)
 				Dropdown:Close()
 			end
 		end
-	end)
+	end
 
 	local ScrollFrame = self.ScrollFrame
 	function Dropdown:Open()
+		if Destroyed or Library.Unloaded or Dropdown.Opened then return end
 		Dropdown.Opened = true
+		OutsideClick = Creator.AddSignal(UserInputService.InputBegan, OnInputBegan)
 		ScrollFrame.ScrollingEnabled = false
 		DropdownHolderCanvas.Visible = true
 		Dropdown:BuildDropdownList()
@@ -206,6 +209,8 @@ function Element:New(Idx, Config)
 	function Dropdown:Close()
 		if not Dropdown.Opened then return end
 		Dropdown.Opened = false
+		Creator.RemoveSignal(OutsideClick)
+		OutsideClick = nil
 		ScrollFrame.ScrollingEnabled = true
 		DropdownHolderFrame.Size = UDim2.fromScale(1, 0.6)
 		DropdownHolderCanvas.Visible = false
@@ -443,9 +448,8 @@ function Element:New(Idx, Config)
 	end
 
 	function Dropdown:Destroy()
+		Destroyed = true
 		self:Close()
-		OutsideClick:Disconnect()
-		Creator.Signals[OutsideClick] = nil
 		local Index = table.find(Library.OpenFrames, DropdownHolderCanvas)
 		if Index then table.remove(Library.OpenFrames, Index) end
 		if Template then Template:Destroy() end

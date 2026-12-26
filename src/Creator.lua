@@ -79,13 +79,19 @@ function Creator.AddSignal(Signal, Function)
 	return connection
 end
 
+function Creator.RemoveSignal(Connection)
+	if Connection then
+		Creator.Signals[Connection] = nil
+		Connection:Disconnect()
+	end
+end
+
 function Creator.Disconnect()
 	Flipper.StopAll()
 	table.clear(Creator.Registry)
 	table.clear(Creator.TransparencyMotors)
 	for Connection in next, Creator.Signals do
-		Creator.Signals[Connection] = nil
-		Connection:Disconnect()
+		Creator.RemoveSignal(Connection)
 	end
 end
 
