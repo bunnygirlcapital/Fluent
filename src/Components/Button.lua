@@ -1,4 +1,5 @@
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Flipper = require(Root.Packages.Flipper)
 local Creator = require(Root.Creator)
 local New = Creator.New
@@ -11,7 +12,7 @@ return function(Theme, Parent, DialogCheck, AddSignal)
 	local Button = {}
 
 	Button.Title = New("TextLabel", {
-		FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json"),
+		FontFace = Fonts.Default,
 		TextColor3 = Color3.fromRGB(200, 200, 200),
 		TextSize = 14,
 		TextWrapped = true,

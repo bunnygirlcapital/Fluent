@@ -404,6 +404,7 @@ end
 node(root.Components, "Button")
 function root.Components.Button.load(script)
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Flipper = require(Root.Packages.Flipper)
 local Creator = require(Root.Creator)
 local New = Creator.New
@@ -416,7 +417,7 @@ return function(Theme, Parent, DialogCheck, AddSignal)
 	local Button = {}
 
 	Button.Title = New("TextLabel", {
-		FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json"),
+		FontFace = Fonts.Default,
 		TextColor3 = Color3.fromRGB(200, 200, 200),
 		TextSize = 14,
 		TextWrapped = true,
@@ -674,6 +675,7 @@ end
 node(root.Components, "Element")
 function root.Components.Element.load(script)
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Flipper = require(Root.Packages.Flipper)
 local Creator = require(Root.Creator)
 local New = Creator.New
@@ -684,7 +686,7 @@ return function(Title, Desc, Parent, Hover)
 	local Element = {}
 
 	Element.TitleLabel = New("TextLabel", {
-		FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal),
+		FontFace = Fonts.Medium,
 		Text = Title,
 		TextColor3 = Color3.fromRGB(240, 240, 240),
 		TextSize = 13,
@@ -698,7 +700,7 @@ return function(Title, Desc, Parent, Hover)
 	})
 
 	Element.DescLabel = New("TextLabel", {
-		FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json"),
+		FontFace = Fonts.Default,
 		Text = Desc,
 		TextColor3 = Color3.fromRGB(200, 200, 200),
 		TextSize = 12,
@@ -815,6 +817,7 @@ end
 node(root.Components, "Notification")
 function root.Components.Notification.load(script)
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Flipper = require(Root.Packages.Flipper)
 local Creator = require(Root.Creator)
 local Acrylic = require(Root.Acrylic)
@@ -860,7 +863,7 @@ function Notification:New(Config)
 		RichText = true,
 		TextColor3 = Color3.fromRGB(255, 255, 255),
 		TextTransparency = 0,
-		FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json"),
+		FontFace = Fonts.Default,
 		TextSize = 13,
 		TextXAlignment = "Left",
 		TextYAlignment = "Center",
@@ -873,7 +876,7 @@ function Notification:New(Config)
 	})
 
 	NewNotification.ContentLabel = New("TextLabel", {
-		FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json"),
+		FontFace = Fonts.Default,
 		Text = Config.Content,
 		TextColor3 = Color3.fromRGB(240, 240, 240),
 		TextSize = 14,
@@ -889,7 +892,7 @@ function Notification:New(Config)
 	})
 
 	NewNotification.SubContentLabel = New("TextLabel", {
-		FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json"),
+		FontFace = Fonts.Default,
 		Text = Config.SubContent,
 		TextColor3 = Color3.fromRGB(240, 240, 240),
 		TextSize = 14,
@@ -1035,6 +1038,7 @@ end
 node(root.Components, "Section")
 function root.Components.Section.load(script)
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Creator = require(Root.Creator)
 
 local New = Creator.New
@@ -1064,7 +1068,7 @@ return function(Title, Parent)
 			RichText = true,
 			Text = Title,
 			TextTransparency = 0,
-			FontFace = Font.new("rbxassetid://12187365364", Enum.FontWeight.SemiBold, Enum.FontStyle.Normal),
+			FontFace = Fonts.Heading,
 			TextSize = 18,
 			TextXAlignment = "Left",
 			TextYAlignment = "Center",
@@ -1088,6 +1092,7 @@ end
 node(root.Components, "Tab")
 function root.Components.Tab.load(script)
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Flipper = require(Root.Packages.Flipper)
 local Creator = require(Root.Creator)
 
@@ -1156,11 +1161,7 @@ function TabModule:New(Title, Icon, Parent)
 			RichText = true,
 			TextColor3 = Color3.fromRGB(255, 255, 255),
 			TextTransparency = 0,
-			FontFace = Font.new(
-				"rbxasset://fonts/families/GothamSSm.json",
-				Enum.FontWeight.Regular,
-				Enum.FontStyle.Normal
-			),
+			FontFace = Fonts.Regular,
 			TextSize = 12,
 			TextXAlignment = "Left",
 			TextYAlignment = "Center",
@@ -1296,6 +1297,7 @@ node(root.Components, "Textbox")
 function root.Components.Textbox.load(script)
 local TextService = game:GetService("TextService")
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Flipper = require(Root.Packages.Flipper)
 local Creator = require(Root.Creator)
 local New = Creator.New
@@ -1305,7 +1307,7 @@ return function(Parent, Acrylic)
 	local Textbox = {}
 
 	Textbox.Input = New("TextBox", {
-		FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json"),
+		FontFace = Fonts.Default,
 		TextColor3 = Color3.fromRGB(200, 200, 200),
 		TextSize = 14,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -1420,6 +1422,7 @@ end
 node(root.Components, "TitleBar")
 function root.Components.TitleBar.load(script)
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Assets = require(script.Parent.Assets)
 local Creator = require(Root.Creator)
 local Flipper = require(Root.Packages.Flipper)
@@ -1505,11 +1508,7 @@ return function(Config)
 			New("TextLabel", {
 				RichText = true,
 				Text = Config.Title,
-				FontFace = Font.new(
-					"rbxasset://fonts/families/GothamSSm.json",
-					Enum.FontWeight.Regular,
-					Enum.FontStyle.Normal
-				),
+				FontFace = Fonts.Regular,
 				TextSize = 12,
 				TextXAlignment = "Left",
 				TextYAlignment = "Center",
@@ -1524,11 +1523,7 @@ return function(Config)
 				RichText = true,
 				Text = Config.SubTitle,
 				TextTransparency = 0.4,
-				FontFace = Font.new(
-					"rbxasset://fonts/families/GothamSSm.json",
-					Enum.FontWeight.Regular,
-					Enum.FontStyle.Normal
-				),
+				FontFace = Fonts.Regular,
 				TextSize = 12,
 				TextXAlignment = "Left",
 				TextYAlignment = "Center",
@@ -1586,6 +1581,7 @@ local Mouse = game:GetService("Players").LocalPlayer:GetMouse()
 local Camera = game:GetService("Workspace").CurrentCamera
 
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Flipper = require(Root.Packages.Flipper)
 local Creator = require(Root.Creator)
 local Acrylic = require(Root.Acrylic)
@@ -1666,7 +1662,7 @@ return function(Config)
 		RichText = true,
 		Text = "Tab",
 		TextTransparency = 0,
-		FontFace = Font.new("rbxassetid://12187365364", Enum.FontWeight.SemiBold, Enum.FontStyle.Normal),
+		FontFace = Fonts.Heading,
 		TextSize = 28,
 		TextXAlignment = "Left",
 		TextYAlignment = "Center",
@@ -1912,7 +1908,7 @@ return function(Config)
 		Dialog.Title.Text = Config.Title
 
 		local Content = New("TextLabel", {
-			FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json"),
+			FontFace = Fonts.Default,
 			Text = Config.Content,
 			TextColor3 = Color3.fromRGB(240, 240, 240),
 			TextSize = 14,
@@ -2207,6 +2203,7 @@ local LocalPlayer = Players.LocalPlayer
 local Mouse = LocalPlayer:GetMouse()
 
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Creator = require(Root.Creator)
 
 local New = Creator.New
@@ -2287,11 +2284,7 @@ function Element:New(Idx, Config)
 
 		local function CreateInputLabel(Text, Pos)
 			return New("TextLabel", {
-				FontFace = Font.new(
-					"rbxasset://fonts/families/GothamSSm.json",
-					Enum.FontWeight.Medium,
-					Enum.FontStyle.Normal
-				),
+				FontFace = Fonts.Medium,
 				Text = Text,
 				TextColor3 = Color3.fromRGB(240, 240, 240),
 				TextSize = 13,
@@ -2718,6 +2711,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Creator = require(Root.Creator)
 
 local New = Creator.New
@@ -2747,7 +2741,7 @@ function Element:New(Idx, Config)
 	Dropdown.SetDesc = DropdownFrame.SetDesc
 
 	local DropdownDisplay = New("TextLabel", {
-		FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+		FontFace = Fonts.Regular,
 		Text = "Value",
 		TextColor3 = Color3.fromRGB(240, 240, 240),
 		TextSize = 13,
@@ -2995,7 +2989,7 @@ function Element:New(Idx, Config)
 			})
 
 			local ButtonLabel = New("TextLabel", {
-				FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json"),
+				FontFace = Fonts.Default,
 				Text = "",
 				TextColor3 = Color3.fromRGB(200, 200, 200),
 				TextSize = 13,
@@ -3362,6 +3356,7 @@ function root.Elements.Keybind.load(script)
 local UserInputService = game:GetService("UserInputService")
 
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Creator = require(Root.Creator)
 
 local New = Creator.New
@@ -3393,7 +3388,7 @@ function Element:New(Idx, Config)
 	Keybind.SetDesc = KeybindFrame.SetDesc
 
 	local KeybindDisplayLabel = New("TextLabel", {
-		FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+		FontFace = Fonts.Regular,
 		Text = Config.Default,
 		TextColor3 = Color3.fromRGB(240, 240, 240),
 		TextSize = 13,
@@ -3595,6 +3590,7 @@ node(root.Elements, "Slider")
 function root.Elements.Slider.load(script)
 local UserInputService = game:GetService("UserInputService")
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Creator = require(Root.Creator)
 
 local New = Creator.New
@@ -3657,7 +3653,7 @@ function Element:New(Idx, Config)
 	})
 
 	local SliderDisplay = New("TextLabel", {
-		FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json"),
+		FontFace = Fonts.Default,
 		Text = "Value",
 		TextSize = 12,
 		TextWrapped = true,
@@ -3888,6 +3884,19 @@ for _, Theme in next, script:GetChildren() do
 end
 
 return Elements
+
+end
+node(root, "Fonts")
+function root.Fonts.load(script)
+local Gotham = "rbxasset://fonts/families/GothamSSm.json"
+
+-- Assign these values directly to FontFace. Never mutate a shared font.
+return table.freeze({
+	Default = Font.new(Gotham),
+	Regular = Font.new(Gotham, Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+	Medium = Font.new(Gotham, Enum.FontWeight.Medium, Enum.FontStyle.Normal),
+	Heading = Font.new("rbxassetid://12187365364", Enum.FontWeight.SemiBold, Enum.FontStyle.Normal),
+})
 
 end
 node(root, "Icons")

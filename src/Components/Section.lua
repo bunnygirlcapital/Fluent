@@ -1,4 +1,5 @@
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Creator = require(Root.Creator)
 
 local New = Creator.New
@@ -28,7 +29,7 @@ return function(Title, Parent)
 			RichText = true,
 			Text = Title,
 			TextTransparency = 0,
-			FontFace = Font.new("rbxassetid://12187365364", Enum.FontWeight.SemiBold, Enum.FontStyle.Normal),
+			FontFace = Fonts.Heading,
 			TextSize = 18,
 			TextXAlignment = "Left",
 			TextYAlignment = "Center",

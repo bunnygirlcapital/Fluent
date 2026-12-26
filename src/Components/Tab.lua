@@ -1,4 +1,5 @@
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Flipper = require(Root.Packages.Flipper)
 local Creator = require(Root.Creator)
 
@@ -67,11 +68,7 @@ function TabModule:New(Title, Icon, Parent)
 			RichText = true,
 			TextColor3 = Color3.fromRGB(255, 255, 255),
 			TextTransparency = 0,
-			FontFace = Font.new(
-				"rbxasset://fonts/families/GothamSSm.json",
-				Enum.FontWeight.Regular,
-				Enum.FontStyle.Normal
-			),
+			FontFace = Fonts.Regular,
 			TextSize = 12,
 			TextXAlignment = "Left",
 			TextYAlignment = "Center",

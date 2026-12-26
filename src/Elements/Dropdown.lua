@@ -3,6 +3,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Creator = require(Root.Creator)
 
 local New = Creator.New
@@ -32,7 +33,7 @@ function Element:New(Idx, Config)
 	Dropdown.SetDesc = DropdownFrame.SetDesc
 
 	local DropdownDisplay = New("TextLabel", {
-		FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+		FontFace = Fonts.Regular,
 		Text = "Value",
 		TextColor3 = Color3.fromRGB(240, 240, 240),
 		TextSize = 13,
@@ -280,7 +281,7 @@ function Element:New(Idx, Config)
 			})
 
 			local ButtonLabel = New("TextLabel", {
-				FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json"),
+				FontFace = Fonts.Default,
 				Text = "",
 				TextColor3 = Color3.fromRGB(200, 200, 200),
 				TextSize = 13,

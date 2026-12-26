@@ -1,4 +1,5 @@
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Assets = require(script.Parent.Assets)
 local Creator = require(Root.Creator)
 local Flipper = require(Root.Packages.Flipper)
@@ -84,11 +85,7 @@ return function(Config)
 			New("TextLabel", {
 				RichText = true,
 				Text = Config.Title,
-				FontFace = Font.new(
-					"rbxasset://fonts/families/GothamSSm.json",
-					Enum.FontWeight.Regular,
-					Enum.FontStyle.Normal
-				),
+				FontFace = Fonts.Regular,
 				TextSize = 12,
 				TextXAlignment = "Left",
 				TextYAlignment = "Center",
@@ -103,11 +100,7 @@ return function(Config)
 				RichText = true,
 				Text = Config.SubTitle,
 				TextTransparency = 0.4,
-				FontFace = Font.new(
-					"rbxasset://fonts/families/GothamSSm.json",
-					Enum.FontWeight.Regular,
-					Enum.FontStyle.Normal
-				),
+				FontFace = Fonts.Regular,
 				TextSize = 12,
 				TextXAlignment = "Left",
 				TextYAlignment = "Center",

@@ -8,6 +8,7 @@ local LocalPlayer = Players.LocalPlayer
 local Mouse = LocalPlayer:GetMouse()
 
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Creator = require(Root.Creator)
 
 local New = Creator.New
@@ -88,11 +89,7 @@ function Element:New(Idx, Config)
 
 		local function CreateInputLabel(Text, Pos)
 			return New("TextLabel", {
-				FontFace = Font.new(
-					"rbxasset://fonts/families/GothamSSm.json",
-					Enum.FontWeight.Medium,
-					Enum.FontStyle.Normal
-				),
+				FontFace = Fonts.Medium,
 				Text = Text,
 				TextColor3 = Color3.fromRGB(240, 240, 240),
 				TextSize = 13,
