@@ -70,7 +70,9 @@ local InterfaceManager = {} do
 			Values = Library.Themes,
 			Default = Settings.Theme,
 			Callback = function(Value)
-				Library:SetTheme(Value)
+				if Value ~= Library.Theme then
+					Library:SetTheme(Value)
+				end
                 Settings.Theme = Value
                 InterfaceManager:SaveSettings()
 			end
