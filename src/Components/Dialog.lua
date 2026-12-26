@@ -36,6 +36,20 @@ function Dialog:Create()
 		}),
 	})
 
+	-- Keep open dialogs covered by global unload, but release their handlers on close.
+	local Connections = {}
+	local function AddButtonSignal(Signal, Callback)
+		table.insert(Connections, Creator.AddSignal(Signal, Callback))
+	end
+
+	local function DisconnectButtons()
+		for _, Connection in next, Connections do
+			Creator.RemoveSignal(Connection)
+		end
+		table.clear(Connections)
+	end
+	NewDialog.TintFrame.Destroying:Connect(DisconnectButtons)
+
 	local TintMotor, TintTransparency = Creator.SpringMotor(1, NewDialog.TintFrame, "BackgroundTransparency", true)
 
 	NewDialog.ButtonHolder = New("Frame", {
@@ -129,6 +143,8 @@ function Dialog:Create()
 
 	function NewDialog:Close()
 		require(Root).DialogOpen = false
+		if require(Root).Unloaded then return end
+		DisconnectButtons()
 		TintTransparency(1)
 		RootTransparency(1)
 		Scale(1.1)
@@ -143,7 +159,7 @@ function Dialog:Create()
 		Title = Title or "Button"
 		Callback = Callback or function() end
 
-		local Button = require(Root.Components.Button)("", NewDialog.ButtonHolder, true)
+		local Button = require(Root.Components.Button)("", NewDialog.ButtonHolder, true, AddButtonSignal)
 		Button.Title.Text = Title
 
 		for _, Btn in next, NewDialog.ButtonHolder:GetChildren() do
@@ -153,7 +169,7 @@ function Dialog:Create()
 			end
 		end
 
-		Creator.AddSignal(Button.Frame.MouseButton1Click, function()
+		AddButtonSignal(Button.Frame.MouseButton1Click, function()
 			require(Root):SafeCallback(Callback)
 			pcall(function()
 				NewDialog:Close()
