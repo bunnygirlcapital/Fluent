@@ -1,0 +1,112 @@
+-- Luau CLI fixture. Track real module behavior, not engine layout or frame time.
+local dummy = {}
+setmetatable(dummy, {__index = function() return dummy end, __call = function() return dummy end,
+	__add = function() return dummy end, __sub = function() return dummy end})
+local function signal()
+	local s = {}
+	function s:Connect(fn)
+		self.fn = fn
+		return {Disconnect = function() self.fn = nil end}
+	end
+	function s:fire(...) if self.fn then self.fn(...) end end
+	return s
+end
+local Enum, Color3, Font, Rect, UDim, CFrame, ColorSequence, ColorSequenceKeypoint, NumberSequence, NumberSequenceKeypoint, TweenInfo = dummy,dummy,dummy,dummy,dummy,dummy,dummy,dummy,dummy,dummy,dummy
+local Vector2 = {new = function(x,y) return {X=x or 0,Y=y or 0} end}
+local UDim2 = setmetatable({fromOffset=function(x,y) return {X={Offset=x},Y={Offset=y}} end},{__index=dummy})
+local game = {GetService=function(_,key)
+	if key=="Workspace" then return {CurrentCamera={ViewportSize=Vector2.new(1200,900)}} end
+	if key=="HttpService" then return {JSONEncode=function(_,v) return v end, JSONDecode=function(_,v) return v end} end
+	return dummy
+end}
+local files = {}
+local function isfolder() return true end
+local function writefile(k,v) files[k]=v end
+local function readfile(k) return files[k] end
+local function isfile(k) return files[k]~=nil end
+local task = {spawn=function(fn) fn() end, wait=function() end}
+local created, lastSearch = 0, nil
+local Instance = {}
+function Instance.new(kind)
+	created += 1
+	local props = {}
+	local obj = {ClassName=kind, ButtonLabel={TextBounds=Vector2.new(70,14)}, TextBounds=Vector2.new(70,14), AbsoluteSize=Vector2.new(), AbsolutePosition=Vector2.new(),
+		CanvasPosition=Vector2.new(), Destroying=signal(), Activated=signal(), MouseEnter=signal(), MouseLeave=signal()}
+	function obj:GetPropertyChangedSignal(key)
+		props[key] = props[key] or signal()
+		return props[key]
+	end
+	function obj:Clone()
+		local copy=Instance.new(kind)
+		copy.ButtonLabel=Instance.new("TextLabel")
+		copy.Selector=Instance.new("Frame")
+		Instance.new("UICorner")
+		Instance.new("UICorner")
+		return copy
+	end
+	function obj:Destroy() self.Destroying:fire() self.dead=true end
+	if kind=="TextBox" then lastSearch=obj end
+	return setmetatable(obj,{__index=dummy})
+end
+local Fluent, Save, Interface, Creator = (function()
+-- BUNDLE
+end)()
+-- theme tests
+local target, untouched = Instance.new("Frame"), Instance.new("Frame")
+Creator.AddThemeObject(target,{Color="Text"})
+Creator.AddThemeObject(untouched,{Color="Text"})
+untouched.Color="sentinel"
+Creator.OverrideTag(target,{Color="Accent"})
+assert(untouched.Color=="sentinel")
+Creator.UpdateTheme()
+assert(untouched.Color~="sentinel")
+target:Destroy()
+assert(not Creator.Registry[target])
+-- window setup
+local win=Fluent:CreateWindow({Title="test", Size=UDim2.fromOffset(580,460), TabWidth=160, Theme="Dark", Acrylic=false})
+local tab=win:AddTab({Title="tab",Icon="home"})
+local section=tab:AddSection("demo")
+section:AddParagraph({Title="Hello",Content="text"}):SetDesc("updated")
+local dd=section:AddDropdown("pets",{Title="pets",Values={},Searchable=true})
+-- dropdown tests
+local values={}
+for i=1,10000 do values[i]="pet["..i.."]" end
+local before=created
+dd:SetValues(values)
+assert(created==before)
+dd:Open()
+assert(#dd.Buttons==14 and dd.Buttons[1].Value=="pet[1]")
+local initial=created
+local scroll=dd.Buttons[1].Button.Parent
+scroll.CanvasPosition=Vector2.new(0,35*9989)
+scroll:GetPropertyChangedSignal("CanvasPosition"):fire()
+assert(dd.Buttons[12].Value=="pet[10000]")
+dd.Buttons[12].Button.Activated:fire()
+assert(dd.Value=="pet[10000]")
+lastSearch.Text="PET[55]"
+lastSearch:GetPropertyChangedSignal("Text"):fire()
+assert(dd.Buttons[1].Value=="pet[55]" and not dd.Buttons[2].Button.Visible)
+lastSearch.Text=""
+lastSearch:GetPropertyChangedSignal("Text"):fire()
+for i=1,100 do dd:SetValues(values) dd:SetValue(values[i]) end
+assert(created==initial)
+print("10k dropdown instances: closed",0,"first open",initial-before,"100 refreshes",created-initial)
+dd:Close()
+local multi=section:AddDropdown("multi",{Title="multi",Multi=true,Values={"a","b"},Default={"a"}})
+assert(multi.Value.a and not multi.Value.b)
+multi:Open()
+multi.Buttons[2].Button.Activated:fire()
+assert(multi.Value.a and multi.Value.b)
+Save:SetLibrary(Fluent)
+Interface:SetLibrary(Fluent)
+assert(Save:Save("demo"))
+dd:SetValue(nil)
+multi:SetValue({})
+assert(Save:Load("demo"))
+assert(dd.Value=="pet[100]" and multi.Value.a and multi.Value.b)
+multi:Destroy()
+assert(#Fluent.OpenFrames==1 and not Fluent.Options.multi)
+Interface:SetLibrary(nil)
+Fluent:Destroy()
+assert(Fluent.Unloaded and not next(Creator.Signals) and not next(Creator.Registry))
+print("PASS")
