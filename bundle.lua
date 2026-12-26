@@ -3083,9 +3083,25 @@ function Element:New(Idx, Config)
 		if Dropdown.Multi then
 			local nTable = {}
 
-			for Value, Bool in next, Val do
-				if table.find(Dropdown.Values, Value) then
-					nTable[Value] = true
+			-- A few native searches are cheaper than walking a long list in Luau.
+			local Count = 0
+			for _ in next, Val do
+				Count += 1
+				if Count > 8 then break end
+			end
+
+			if Count <= 8 then
+				for Value in next, Val do
+					if table.find(Dropdown.Values, Value) then
+						nTable[Value] = true
+					end
+				end
+			else
+				for _, Value in ipairs(Dropdown.Values) do
+					-- Membership depends on key presence, even when its value is false.
+					if rawget(Val, Value) ~= nil then
+						nTable[Value] = true
+					end
 				end
 			end
 
