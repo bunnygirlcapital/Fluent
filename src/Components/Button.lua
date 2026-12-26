@@ -5,7 +5,8 @@ local New = Creator.New
 
 local Spring = Flipper.Spring.new
 
-return function(Theme, Parent, DialogCheck)
+return function(Theme, Parent, DialogCheck, AddSignal)
+	AddSignal = AddSignal or Creator.AddSignal
 	DialogCheck = DialogCheck or false
 	local Button = {}
 
@@ -59,16 +60,16 @@ return function(Theme, Parent, DialogCheck)
 	})
 
 	local Motor, SetTransparency = Creator.SpringMotor(1, Button.HoverFrame, "BackgroundTransparency", DialogCheck)
-	Creator.AddSignal(Button.Frame.MouseEnter, function()
+	AddSignal(Button.Frame.MouseEnter, function()
 		SetTransparency(0.97)
 	end)
-	Creator.AddSignal(Button.Frame.MouseLeave, function()
+	AddSignal(Button.Frame.MouseLeave, function()
 		SetTransparency(1)
 	end)
-	Creator.AddSignal(Button.Frame.MouseButton1Down, function()
+	AddSignal(Button.Frame.MouseButton1Down, function()
 		SetTransparency(1)
 	end)
-	Creator.AddSignal(Button.Frame.MouseButton1Up, function()
+	AddSignal(Button.Frame.MouseButton1Up, function()
 		SetTransparency(0.97)
 	end)
 
