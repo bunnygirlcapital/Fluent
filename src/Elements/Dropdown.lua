@@ -363,7 +363,8 @@ function Element:New(Idx, Config)
 
 	local PreviousQuery, PreviousValues
 	local function Rebuild(self, TextChanged)
-		self:Display()
+		-- Search changes the visible rows, not the selection summary.
+		if not TextChanged then self:Display() end
 		if not self.Opened then return end
 		local Query = Search and string.lower(Search.Text) or ""
 		if Query == "" then
