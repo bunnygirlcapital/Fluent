@@ -164,15 +164,11 @@ function Element:New(Idx, Config)
 		})
 	end
 
-	RecalculateListPosition()
-
-	DropdownInner:GetPropertyChangedSignal("AbsolutePosition"):Connect(RecalculateListPosition)
-
 	DropdownInner.MouseButton1Click:Connect(function()
 		Dropdown:Open()
 	end)
 
-	local OutsideClick, Destroyed
+	local OutsideClick, PositionChanged, Destroyed
 	local function OnInputBegan(Input)
 		if not Dropdown.Opened then return end
 		if
@@ -196,6 +192,7 @@ function Element:New(Idx, Config)
 		if Destroyed or Library.Unloaded or Dropdown.Opened then return end
 		Dropdown.Opened = true
 		OutsideClick = Creator.AddSignal(UserInputService.InputBegan, OnInputBegan)
+		PositionChanged = Creator.AddSignal(DropdownInner:GetPropertyChangedSignal("AbsolutePosition"), RecalculateListPosition)
 		ScrollFrame.ScrollingEnabled = false
 		DropdownHolderCanvas.Visible = true
 		Dropdown:BuildDropdownList()
@@ -211,6 +208,8 @@ function Element:New(Idx, Config)
 		Dropdown.Opened = false
 		Creator.RemoveSignal(OutsideClick)
 		OutsideClick = nil
+		Creator.RemoveSignal(PositionChanged)
+		PositionChanged = nil
 		ScrollFrame.ScrollingEnabled = true
 		DropdownHolderFrame.Size = UDim2.fromScale(1, 0.6)
 		DropdownHolderCanvas.Visible = false
