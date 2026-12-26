@@ -339,12 +339,30 @@ function Element:New(Idx, Config)
 		return Row
 	end
 
+	local Recycled = {}
 	local function Render()
 		if not Dropdown.Opened or not Filtered then return end
 		local Start = math.max(1, math.floor(DropdownScrollFrame.CanvasPosition.Y / Pitch))
 		if First == Start then return end
+		local From, To = 1, PoolSize
+		local Delta = First and Start - First
+		-- Keep Buttons in display order. Overlapping rows already have absolute
+		-- positions and live input handlers, so only bind the entering edge.
+		if Delta and math.abs(Delta) < PoolSize and #Rows == PoolSize then
+			if Delta > 0 then
+				From = PoolSize - Delta + 1
+				table.move(Rows, 1, Delta, 1, Recycled)
+				table.move(Rows, Delta + 1, PoolSize, 1)
+				table.move(Recycled, 1, Delta, From, Rows)
+			else
+				To = -Delta
+				table.move(Rows, PoolSize - To + 1, PoolSize, 1, Recycled)
+				table.move(Rows, 1, PoolSize - To, To + 1)
+				table.move(Recycled, 1, To, 1, Rows)
+			end
+		end
 		First = Start
-		for Slot = 1, PoolSize do
+		for Slot = From, To do
 			local Index = Start + Slot - 1
 			local Value = Filtered[Index]
 			local Row = Rows[Slot]
@@ -490,6 +508,7 @@ function Element:New(Idx, Config)
 		if Template then Template:Destroy() end
 		DropdownHolderCanvas:Destroy()
 		table.clear(Rows)
+		table.clear(Recycled)
 		DropdownFrame:Destroy()
 		Library.Options[Idx] = nil
 	end

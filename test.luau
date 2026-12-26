@@ -78,8 +78,45 @@ dd:Open()
 assert(#dd.Buttons==14 and dd.Buttons[1].Value=="pet[1]")
 local initial=created
 local scroll=dd.Buttons[1].Button.Parent
-scroll.CanvasPosition=Vector2.new(0,35*9989)
-scroll:GetPropertyChangedSignal("CanvasPosition"):fire()
+local function checkScroll(first)
+	scroll.CanvasPosition=Vector2.new(0,35*first)
+	scroll:GetPropertyChangedSignal("CanvasPosition"):fire()
+	for slot,row in ipairs(dd.Buttons) do
+		local index=first+slot-1
+		assert(row.Button.Visible==(index<=#values))
+		if row.Button.Visible then
+			assert(row.Value==values[index] and row.Button.ButtonLabel.Text==values[index])
+			assert(row.Button.Position.Y.Offset==(index-1)*35)
+			assert(row.Button.Selector.Visible==(row.Value==dd.Value))
+		end
+	end
+end
+local buttons, leaving, kept=dd.Buttons, dd.Buttons[1], dd.Buttons[5]
+local positionBefore=kept.Button.Position
+kept.Button.MouseEnter:fire()
+leaving.Button.MouseEnter:fire()
+checkScroll(2)
+assert(dd.Buttons==buttons and buttons[4]==kept and buttons[14]==leaving)
+assert(kept.Button.Position==positionBefore and kept.Button.BackgroundTransparency==0.89)
+assert(leaving.Button.BackgroundTransparency==1)
+kept.Button.MouseLeave:fire()
+leaving.Button.Activated:fire()
+assert(dd.Value==values[15])
+checkScroll(5)
+values[6]="renamed"
+dd:BuildDropdownList()
+checkScroll(5)
+values[6]="pet[6]"
+dd:BuildDropdownList()
+assert(buttons[11]==leaving)
+checkScroll(1)
+checkScroll(15)
+checkScroll(28)
+checkScroll(15)
+checkScroll(9987)
+checkScroll(9989)
+checkScroll(9986)
+checkScroll(9989)
 assert(dd.Buttons[12].Value=="pet[10000]")
 dd.Buttons[12].Button.Activated:fire()
 assert(dd.Value=="pet[10000]")
@@ -113,7 +150,13 @@ dd:Close()
 local multi=section:AddDropdown("multi",{Title="multi",Multi=true,Values={"a","b"},Default={"a"}})
 assert(multi.Value.a and not multi.Value.b)
 multi:Open()
-local multiCanvas=multi.Buttons[1].Button.Parent.CanvasSize
+local multiScroll=multi.Buttons[1].Button.Parent
+multiScroll.CanvasPosition=Vector2.new(0,70)
+multiScroll:GetPropertyChangedSignal("CanvasPosition"):fire()
+assert(#multi.Buttons==2 and multi.Buttons[1].Value=="b" and not multi.Buttons[2].Button.Visible)
+multi:SetValues({"a","b"})
+assert(multi.Buttons[1].Value=="a" and multi.Buttons[2].Button.Visible)
+local multiCanvas=multiScroll.CanvasSize
 multi:SetValue({b=true, missing=true})
 assert(not multi.Value.a and multi.Value.b and not multi.Value.missing)
 assert(not multi.Buttons[1].Button.Selector.Visible and multi.Buttons[2].Button.Selector.Visible)
