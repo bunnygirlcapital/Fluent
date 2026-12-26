@@ -2878,6 +2878,7 @@ function Element:New(Idx, Config)
 		end
 	end
 
+	local Prefix, PrefixMatches
 	local ScrollFrame = self.ScrollFrame
 	function Dropdown:Open()
 		if Destroyed or Library.Unloaded or Dropdown.Opened then return end
@@ -2896,6 +2897,7 @@ function Element:New(Idx, Config)
 	function Dropdown:Close()
 		if not Dropdown.Opened then return end
 		Dropdown.Opened = false
+		Prefix, PrefixMatches = nil, nil
 		Creator.RemoveSignal(OutsideClick)
 		OutsideClick = nil
 		ScrollFrame.ScrollingEnabled = true
@@ -3053,14 +3055,20 @@ function Element:New(Idx, Config)
 		self:Display()
 		if not self.Opened then return end
 		local Query = Search and string.lower(Search.Text) or ""
+		local Reuse = TextChanged and PreviousValues == self.Values
+		if Prefix and (not Reuse or string.sub(Query, 1, #Prefix) ~= Prefix) then
+			Prefix, PrefixMatches = nil, nil
+		end
 		if Query == "" then
 			Filtered = self.Values
 		else
 			local Candidates = self.Values
 			-- A nonempty query owns a separate array, safe to compact on extension.
-			if TextChanged and PreviousValues == self.Values and PreviousQuery ~= ""
+			if Reuse and PreviousQuery ~= ""
 				and #Query > #PreviousQuery and string.sub(Query, 1, #PreviousQuery) == PreviousQuery then
 				Candidates = Filtered
+			elseif PrefixMatches then
+				Candidates = PrefixMatches
 			else
 				Filtered = {}
 			end
@@ -3073,6 +3081,12 @@ function Element:New(Idx, Config)
 			end
 			for Index = Count + 1, #Filtered do
 				Filtered[Index] = nil
+			end
+			-- Keep the earliest selective prefix for backspacing. Filtered may
+			-- still have a broad query's capacity, so copy only live entries.
+			if not Prefix and Count > 0 and Count <= 2048 and Count * 4 <= #self.Values then
+				Prefix = Query
+				PrefixMatches = table.move(Filtered, 1, Count, 1, table.create(Count))
 			end
 		end
 		PreviousQuery, PreviousValues = Query, self.Values
