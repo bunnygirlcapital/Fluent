@@ -219,19 +219,18 @@ function Element:New(Idx, Config)
 	end
 
 	function Dropdown:Display()
-		local Values = Dropdown.Values
 		local Str = ""
-		local Selected = {}
 
-		if Config.Multi then
-			for Idx, Value in next, Values do
+		if not Config.Multi then
+			Str = Dropdown.Value or ""
+		elseif next(Dropdown.Value) ~= nil then
+			local Selected = {}
+			for _, Value in next, Dropdown.Values do
 				if Dropdown.Value[Value] then
 					table.insert(Selected, tostring(Value))
 				end
 			end
 			Str = table.concat(Selected, ", ")
-		else
-			Str = Dropdown.Value or ""
 		end
 
 		DropdownDisplay.Text = (Str == "" and "--" or Str)
