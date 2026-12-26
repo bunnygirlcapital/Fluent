@@ -248,6 +248,15 @@ function Element:New(Idx, Config)
 	local Pitch, PoolSize = 35, 14
 	local Template, Filtered, First
 	local Rows = Dropdown.Buttons
+	local function RefreshSelection()
+		if Dropdown.Opened then
+			for _, Row in ipairs(Rows) do Row:Refresh() end
+		end
+		Dropdown:Display()
+		Library:SafeCallback(Dropdown.Callback, Dropdown.Value)
+		Library:SafeCallback(Dropdown.Changed, Dropdown.Value)
+	end
+
 	local function CreateRow()
 		if not Template then
 			local ButtonSelector = New("Frame", {
@@ -317,10 +326,7 @@ function Element:New(Idx, Config)
 			else
 				Dropdown.Value = Value
 			end
-			for _, Other in ipairs(Rows) do Other:Refresh() end
-			Dropdown:Display()
-			Library:SafeCallback(Dropdown.Callback, Dropdown.Value)
-			Library:SafeCallback(Dropdown.Changed, Dropdown.Value)
+			RefreshSelection()
 		end)
 		return Row
 	end
@@ -417,10 +423,7 @@ function Element:New(Idx, Config)
 			end
 		end
 
-		Dropdown:BuildDropdownList()
-
-		Library:SafeCallback(Dropdown.Callback, Dropdown.Value)
-		Library:SafeCallback(Dropdown.Changed, Dropdown.Value)
+		RefreshSelection()
 	end
 
 	function Dropdown:Destroy()
