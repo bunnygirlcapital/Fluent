@@ -2941,6 +2941,17 @@ function Element:New(Idx, Config)
 		if not Config.Multi then
 			Str = Dropdown.Value or ""
 		elseif next(Dropdown.Value) ~= nil then
+			-- Scan in native code for a lone string selection. A refreshed
+			-- list can omit it or repeat it, so keep the ordered duplicate path.
+			local Only, Active = next(Dropdown.Value)
+			if type(Only) == "string" and Active and next(Dropdown.Value, Only) == nil then
+				local Index = table.find(Dropdown.Values, Only)
+				if not Index or not table.find(Dropdown.Values, Only, Index + 1) then
+					DropdownDisplay.Text = Index and Only ~= "" and Only or "--"
+					return
+				end
+			end
+
 			local Selected = {}
 			for _, Value in next, Dropdown.Values do
 				if Dropdown.Value[Value] then
