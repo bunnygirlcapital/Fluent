@@ -104,6 +104,22 @@ dd:SetValue(nil)
 multi:SetValue({})
 assert(Save:Load("demo"))
 assert(dd.Value=="pet[100]" and multi.Value.a and multi.Value.b)
+multi:SetValues(values)
+multi:SetValue({[values[10000]]=false, unknown=true})
+assert(multi.Value[values[10000]]==true and #multi:GetActiveValues()==1)
+local restore=setmetatable({unknown=true}, {__index=function() error("unexpected lookup") end})
+for i=1000,10000,1000 do restore[values[i]]=false end
+multi:SetValue(restore)
+assert(#multi:GetActiveValues()==10 and multi.Value.unknown==nil)
+for i=1000,10000,1000 do
+	assert(multi.Value[values[i]]==true and restore[values[i]]==false)
+end
+restore[false]=false
+multi:SetValues({false, values[1000], values[1000]})
+multi:SetValue(restore)
+assert(multi.Value[false]==true and multi.Value[values[1000]] and #multi:GetActiveValues()==2)
+multi:SetValue({})
+assert(next(multi.Value)==nil)
 multi:Destroy()
 assert(#Fluent.OpenFrames==1 and not Fluent.Options.multi)
 Interface:SetLibrary(nil)
