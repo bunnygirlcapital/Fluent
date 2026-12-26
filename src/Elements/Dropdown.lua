@@ -506,6 +506,7 @@ function Element:New(Idx, Config)
 		if Template then Template:Destroy() end
 		DropdownHolderCanvas:Destroy()
 		table.clear(Rows)
+		table.clear(Recycled)
 		DropdownFrame:Destroy()
 		Library.Options[Idx] = nil
 	end
