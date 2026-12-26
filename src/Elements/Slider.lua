@@ -1,5 +1,6 @@
 local UserInputService = game:GetService("UserInputService")
 local Root = script.Parent.Parent
+local Fonts = require(Root.Fonts)
 local Creator = require(Root.Creator)
 
 local New = Creator.New
@@ -62,7 +63,7 @@ function Element:New(Idx, Config)
 	})
 
 	local SliderDisplay = New("TextLabel", {
-		FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json"),
+		FontFace = Fonts.Default,
 		Text = "Value",
 		TextSize = 12,
 		TextWrapped = true,
