@@ -111,8 +111,11 @@ function Creator.UpdateTheme()
 		ApplyTheme(Object, Properties)
 	end
 
+	-- ApplyTheme already wrote the element frames. Cancel any in-flight hover
+	-- and start the next interaction from the new theme's transparency.
+	local Transparency = Creator.GetThemeProperty("ElementTransparency")
 	for _, Motor in next, Creator.TransparencyMotors do
-		Motor:setGoal(Flipper.Instant.new(Creator.GetThemeProperty("ElementTransparency")))
+		Motor:reset(Transparency)
 	end
 end
 
